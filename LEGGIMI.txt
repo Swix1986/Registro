@@ -1,0 +1,14 @@
+PIANO VENDITE SAN CARLO - NOVEMBRE (DARK OLED)
+
+COME USARE
+1. Apri index.html con Chrome su Android.
+2. Dal menu di Chrome scegli "Aggiungi a schermata Home" per creare un'icona.
+3. Il target iniziale è 12.500 € e il fatturato iniziale è 10.590 €.
+4. Seleziona 98%, 100% o 103% per cambiare il target monitorato.
+5. Inserisci il fatturato reale di ogni cliente e segna la visita effettuata.
+6. Il fatturato consigliato viene ricalcolato distribuendo il deficit residuo tra i clienti non ancora visitati, in proporzione alla fascia (A=130, B=80, C=35).
+7. Le visite extra si aggiungono al giorno selezionato.
+8. I dati si salvano automaticamente nel browser. Usa "Esporta backup" per conservarne una copia.
+
+NOTA
+L'app è una web app locale, non un APK nativo. Per usarla offline e conservare i dati, apri il file in Chrome e aggiungilo alla schermata Home. Il salvataggio è legato al browser/dispositivo.

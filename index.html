@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b51f2b">
+<title>Piano vendite - Novembre</title>
+<style>
+:root{color-scheme:dark;--red:#e02b38;--ink:#f4f4f5;--muted:#a1a1aa;--bg:#000;--card:#090909;--line:#252525;--green:#22c55e}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#000;color:#fff;padding:20px 16px 18px;border-bottom:1px solid #252525}header h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#a1a1aa;font-size:13px}
+main{max-width:900px;margin:auto;padding:14px}
+.panel{background:#090909;border:1px solid #252525;border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 4px 18px #000}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:#111;border:1px solid #242424;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:21px;display:block;margin-top:3px;color:#fff}
+.progress{height:9px;background:#262626;border-radius:9px;overflow:hidden;margin:10px 0 4px}.progress span{display:block;height:100%;background:var(--green);width:0}
+.targets{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.targets button,.daytabs button,.action{border:1px solid #303030;background:#111;border-radius:10px;padding:9px 12px;font-weight:650;color:#eee}
+button.active{background:#2a0b0e;border-color:var(--red);color:#ff6670}
+.daytabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.daytabs button{white-space:nowrap}
+.dayhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.dayhead strong{font-size:16px}
+.client{border:1px solid #292929;border-radius:12px;padding:11px;margin:9px 0;background:#0d0d0d}
+.clienttop{display:flex;justify-content:space-between;align-items:center;gap:8px}.clientname{font-weight:700;color:#fff}.tag{font-size:11px;background:#202020;padding:4px 8px;border-radius:20px;color:#c4c4c4}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.field label{display:block;font-size:11px;color:#aaa;margin-bottom:4px}
+input,select{width:100%;border:1px solid #353535;border-radius:9px;padding:10px;font:inherit;background:#151515;color:#f5f5f5}
+input[type=number]{font-weight:650}.hint{font-size:11px;color:#999;margin-top:5px}
+.visited{display:flex;align-items:center;gap:7px;font-size:12px;color:#aaa;margin-top:9px}.visited input{width:auto;accent-color:var(--red)}
+.addrow{display:grid;grid-template-columns:1fr 90px 100px;gap:7px}.addrow button{background:var(--red);color:#fff;border:0;border-radius:9px;font-weight:700}
+.footeractions{display:flex;gap:8px;flex-wrap:wrap}.action{font-size:13px}.danger{color:#ff7777}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.clientlist{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}}
+</style>
+</head>
+<body>
+<header><h1>San Carlo · Piano vendite</h1><p>27–30 novembre · Recupero del target mensile</p></header>
+<main>
+<section class="panel">
+<h2>Dashboard</h2>
+<div class="stats">
+ <div class="stat"><small>Fatturato giornaliero</small><strong id="daily">0,00 €</strong></div>
+ <div class="stat"><small>Fatturato complessivo</small><strong id="total">10.590,00 €</strong></div>
+ <div class="stat"><small>Ancora da fare</small><strong id="remaining">1.910,00 €</strong></div>
+ <div class="stat"><small>Target selezionato</small><strong id="targetLabel">12.500 €</strong></div>
+</div>
+<div class="progress"><span id="bar"></span></div>
+<div class="muted" id="progressText">84,72% del target</div>
+<div class="targets">
+ <button data-target="12250">98% · 12.250 €</button>
+ <button class="active" data-target="12500">100% · 12.500 €</button>
+ <button data-target="12875">103% · 12.875 €</button>
+</div>
+<p class="hint">Il target predefinito è 12.500 €. Il fatturato iniziale già realizzato è 10.590 €.</p>
+</section>
+
+<section class="panel">
+<div class="daytabs">
+ <button class="active" data-day="ven">Venerdì 27</button>
+ <button data-day="sab">Sabato 28 · mezza giornata</button>
+ <button data-day="lun">Lunedì 30</button>
+</div>
+<div class="dayhead"><strong id="dayTitle">Venerdì 27 novembre</strong><span class="muted" id="daySum">Giornata: 0,00 €</span></div>
+<div id="clients" class="clientlist"></div>
+</section>
+
+<section class="panel">
+<h2>Visita extra</h2>
+<div class="addrow">
+ <input id="extraName" placeholder="Nome cliente extra">
+ <select id="extraBand"><option value="A">Fascia A</option><option value="B" selected>Fascia B</option><option value="C">Fascia C</option></select>
+ <button id="addExtra">Aggiungi</button>
+</div>
+<p class="hint">La visita extra viene aggiunta al giro selezionato e partecipa al calcolo del recupero del gap.</p>
+</section>
+
+<section class="panel">
+<h2>Gestione dati</h2>
+<div class="footeractions">
+ <button class="action" id="export">Esporta backup</button>
+ <button class="action" id="reset">Azzera inserimenti</button>
+</div>
+<p class="hint">I dati vengono salvati automaticamente su questo dispositivo e browser. Esporta un backup prima di cambiare telefono o cancellare i dati del browser.</p>
+</section>
+</main>
+<script>
+const initial = {
+ ven:[
+ ["Drink and more","A"],
+ ["Marzia caffe","B"],["La luna","B"],["Munno nicola","B"],["Old market","B"],["Ambrosino","B"],["Bar brule","B"],["Coffe break","B"],["Flii d amico","B"],
+ ["Athena","C"],["Fisio","C"],["Le Bon","C"],["Segreti e bugie","C"],["Bar la rotonda","C"],["La rinascita","C"],["Marzano","C"],["Borrozzino","C"],["Tab di santo","C"]
+ ],
+ sab:[
+ ["Pimo","A"],["Maudit","B"],["Bar colors","B"],["Mogago","C"],["Tartaglione","C"],["Fantasia dei dolci","C"],
+ ["Musone","B"],["Circolo dopo lavoro","B"],["Perla del grano","B"],["Ssd soccer","A"],["Bacio","A"]
+ ],
+ lun:[
+ ["Tartaglione gaetano","A"],["Di geniale","B"],["Ferraro Luca","B"],["Centro oasi","B"],["Plana","B"],
+ ["Mazza","C"],["Macelleria halal","C"],["Namo","C"],["Ali zershan","C"],["Snack bar","C"],["Cagnacci","C"],["Abbass hassan","C"],["Our dream","C"],["Caffè giulio","C"]
+ ]
+};
+const weights={A:130,B:80,C:35};
+const dayNames={ven:"Venerdì 27 novembre",sab:"Sabato 28 novembre",lun:"Lunedì 30 novembre"};
+let state;
+try{state=JSON.parse(localStorage.getItem("sc_sales_nov_v1"))}catch(e){}
+if(!state || !state.days) state={target:12500,days:Object.fromEntries(Object.entries(initial).map(([d,arr])=>[d,arr.map(([name,band],i)=>({id:d+"-"+i,name,band,actual:"",visited:false,extra:false}))]))};
+state.target=state.target||12500;
+function save(){localStorage.setItem("sc_sales_nov_v1",JSON.stringify(state));}
+let currentDay="ven";
+const euro=n=>Number(n||0).toLocaleString("it-IT",{style:"currency",currency:"EUR"});
+const num=v=>Math.max(0,Number(String(v).replace(",","."))||0);
+function allClients(){return Object.values(state.days).flat()}
+function actualTotal(){return allClients().reduce((s,c)=>s+num(c.actual),0)}
+function remainingGap(){return Math.max(0,state.target-(10590+actualTotal()))}
+function allocate(){
+ let open=allClients().filter(c=>!c.visited);
+ let totalWeight=open.reduce((s,c)=>s+weights[c.band],0);
+ let gap=remainingGap();
+ return Object.fromEntries(open.map(c=>[c.id,totalWeight?gap*weights[c.band]/totalWeight:0]));
+}
+function render(){
+ let alloc=allocate(), clients=state.days[currentDay]||[];
+ document.querySelectorAll("[data-target]").forEach(b=>b.classList.toggle("active",Number(b.dataset.target)===state.target));
+ document.querySelectorAll("[data-day]").forEach(b=>b.classList.toggle("active",b.dataset.day===currentDay));
+ document.getElementById("dayTitle").textContent=dayNames[currentDay];
+ let daySum=clients.reduce((s,c)=>s+num(c.actual),0);
+ document.getElementById("daily").textContent=euro(daySum);
+ document.getElementById("daySum").textContent="Giornata: "+euro(daySum);
+ let total=10590+actualTotal(), gap=Math.max(0,state.target-total), pct=total/state.target*100;
+ document.getElementById("total").textContent=euro(total);
+ document.getElementById("remaining").textContent=euro(gap);
+ document.getElementById("targetLabel").textContent=euro(state.target);
+ document.getElementById("bar").style.width=Math.min(100,pct)+"%";
+ document.getElementById("progressText").textContent=pct.toLocaleString("it-IT",{maximumFractionDigits:2})+"% del target";
+ document.getElementById("clients").innerHTML=clients.map(c=>{
+  let recommended=c.visited?null:(alloc[c.id]||0);
+  return `<div class="client">
+   <div class="clienttop"><span class="clientname">${escapeHtml(c.name)}</span><span class="tag">Fascia ${c.band}${c.extra?" · Extra":""}</span></div>
+   <div class="fields">
+    <div class="field"><label>Fatturato consigliato con recupero del gap</label><input readonly value="${recommended===null?"Visita registrata":euro(recommended)}"></div>
+    <div class="field"><label>Fatturato reale (€)</label><input type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${c.actual}" data-actual="${c.id}"></div>
+   </div>
+   <label class="visited"><input type="checkbox" data-visited="${c.id}" ${c.visited?"checked":""}> Visita effettuata</label>
+   ${c.visited?'<div class="hint">Quota riassegnata ai clienti ancora da visitare.</div>':''}
+  </div>`;
+ }).join("");
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+document.addEventListener("input",e=>{
+ if(e.target.dataset.actual){
+  let c=allClients().find(x=>x.id===e.target.dataset.actual); if(!c)return;
+  c.actual=e.target.value;
+  if(num(c.actual)>0)c.visited=true;
+  save();render();
+ }
+});
+document.addEventListener("change",e=>{
+ if(e.target.dataset.visited){
+  let c=allClients().find(x=>x.id===e.target.dataset.visited); if(!c)return;
+  c.visited=e.target.checked;save();render();
+ }
+});
+document.querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click",()=>{state.target=Number(b.dataset.target);save();render()}));
+document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{currentDay=b.dataset.day;render()}));
+document.getElementById("addExtra").addEventListener("click",()=>{
+ let name=document.getElementById("extraName").value.trim();if(!name){alert("Inserisci il nome del cliente.");return}
+ let band=document.getElementById("extraBand").value;
+ state.days[currentDay].push({id:"extra-"+Date.now(),name,band,actual:"",visited:false,extra:true});
+ document.getElementById("extraName").value="";save();render();
+});
+document.getElementById("export").addEventListener("click",()=>{
+ let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-piano-vendite.json";a.click();URL.revokeObjectURL(a.href);
+});
+document.getElementById("reset").addEventListener("click",()=>{
+ if(!confirm("Vuoi azzerare tutti i fatturati registrati e le visite effettuate? I clienti resteranno inseriti."))return;
+ allClients().forEach(c=>{c.actual="";c.visited=false});save();render();
+});
+render();
+</script>
+</body></html>
